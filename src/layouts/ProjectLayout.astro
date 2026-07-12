@@ -1,0 +1,141 @@
+---
+// Project deep-dive template — the locked 7-section order (Doc 2 §4):
+// Title + Tagline · Meta Row · The Problem · What Was Built ·
+// Technical Highlights · Data Moment · Reflection.
+// Pages #11–#15 pass the meta as props and slot their locked copy into
+// problem / built / highlights / data-moment / reflection. The data-moment
+// slot's fallback is a neutral placeholder wired to the #5 primitive.
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  tagline: string;
+  timeframe: string;
+  role: string;
+  stack: string;
+  links: { label: string; href: string }[];
+}
+const { title, tagline, timeframe, role, stack, links } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} — Sanika Surose`}</title>
+  </head>
+  <body>
+    <Nav backHref="/" backLabel="← Back to Portfolio" />
+
+    <main class="project">
+      <header>
+        <h1>{title}</h1>
+        <p class="tagline">{tagline}</p>
+      </header>
+
+      <dl class="meta">
+        <dt class="label">Timeframe</dt>
+        <dd>{timeframe}</dd>
+        <dt class="label">Role</dt>
+        <dd>{role}</dd>
+        <dt class="label">Tech stack</dt>
+        <dd>{stack}</dd>
+        <dt class="label">Links</dt>
+        <dd>
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        </dd>
+      </dl>
+
+      <section>
+        <h2>The Problem</h2>
+        <slot name="problem" />
+      </section>
+
+      <section>
+        <h2>What Was Built</h2>
+        <slot name="built" />
+      </section>
+
+      <section>
+        <h2>Technical Highlights</h2>
+        <slot name="highlights" />
+      </section>
+
+      <section>
+        <h2>Data Moment</h2>
+        <slot name="data-moment">
+          <!-- neutral placeholder — replaced by each project's visualization (#11–#15) -->
+          <p class="reveal data" data-moment-placeholder>[ data moment placeholder ]</p>
+        </slot>
+      </section>
+
+      <section>
+        <h2>Reflection</h2>
+        <slot name="reflection" />
+      </section>
+    </main>
+
+    <Footer />
+
+    <script>
+      import { revealOnFirstView } from '../scripts/data-moment';
+      // Wires the fallback placeholder only; real moments mount themselves.
+      document.querySelectorAll('[data-moment-placeholder]').forEach(revealOnFirstView);
+    </script>
+
+    <style>
+      .project {
+        max-width: 42rem; /* ~65ch body measure */
+        margin-inline: auto;
+        padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+      }
+
+      .tagline {
+        margin-top: 0.5rem;
+        font-style: italic;
+        font-size: var(--text-lg);
+        color: var(--color-text-secondary);
+      }
+
+      .meta {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.75rem 1.5rem;
+        margin: 2.5rem 0 0;
+        padding-block: 1.5rem;
+        border-block: 1px solid var(--color-hairline);
+        font-size: var(--text-sm);
+      }
+
+      .meta dd {
+        margin: 0;
+      }
+
+      .meta dd a {
+        margin-right: 1rem;
+      }
+
+      @media (max-width: 639.98px) {
+        .meta {
+          grid-template-columns: 1fr; /* labels stack above values on mobile */
+          gap: 0.25rem;
+        }
+
+        .meta dd {
+          margin-bottom: 0.75rem;
+        }
+      }
+
+      section {
+        margin-top: 3rem;
+      }
+
+      section h2 {
+        margin-bottom: 1rem;
+      }
+    </style>
+  </body>
+</html>
