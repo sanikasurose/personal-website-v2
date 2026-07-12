@@ -1,0 +1,27 @@
+---
+// ponytail: harness page proving the diary template with images — deleted when
+// the real leadership pages (#17–#20) land. All text is clearly placeholder.
+import LeadershipLayout from '../layouts/LeadershipLayout.astro';
+
+// obviously-generated placeholder swatch (Blush rectangle), never real photos
+const swatch = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="#E7D0C3"/></svg>',
+)}`;
+---
+
+<LeadershipLayout
+  title="Placeholder Role"
+  dates="[ placeholder dates ]"
+  entries={[
+    { date: '[ date 1 ]', text: '[ placeholder entry — acceptance date ]' },
+    { date: '[ date 2 ]', text: '[ placeholder entry ]' },
+    { date: '[ date 3 ]', text: '[ placeholder entry — grows over time ]' },
+  ]}
+>
+  <p slot="intro">[ placeholder — intro block in Sanika's voice from Doc 2 §7.x ]</p>
+  <Fragment slot="images">
+    <img src={swatch} alt="Placeholder image 1" width="320" height="240" />
+    <img src={swatch} alt="Placeholder image 2" width="320" height="240" />
+    <img src={swatch} alt="Placeholder image 3" width="320" height="240" />
+  </Fragment>
+</LeadershipLayout>
