@@ -3,6 +3,7 @@
 // replace these in issues #4+. Headings mirror the Doc 3 §1 nav items only.
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 
 const sections = ['About', 'Experience', 'Projects', 'Skills', 'Leadership', 'Contact'];
 ---
@@ -32,5 +33,10 @@ const sections = ['About', 'Experience', 'Projects', 'Skills', 'Leadership', 'Co
         ))
       }
     </main>
+    <!-- harness: both footer variants for review — homepage (3 links) then subpage (4) -->
+    <p class="label" style="padding: 1rem 2rem">Harness: homepage footer variant</p>
+    <Footer homepage />
+    <p class="label" style="padding: 1rem 2rem">Harness: subpage footer variant</p>
+    <Footer />
   </body>
 </html>

@@ -1,0 +1,49 @@
+---
+// Footer — icon attribution (Doc 1 §5) + contact links (Doc 2 §8).
+// Homepage: <Footer homepage /> — 3 links (LinkedIn, GitHub, mailto).
+// Every other page: <Footer /> — the same 3 plus a link back to the homepage.
+// Espresso background: Doc 1 §2 names the footer as the deliberate dark moment;
+// the .on-espresso token scope supplies the Rose-accent contrast guardrail.
+interface Props {
+  homepage?: boolean;
+}
+const { homepage = false } = Astro.props;
+
+// TODO(sanika): LinkedIn URL and email address are not in the handoff docs —
+// placeholders flagged in the PR "Spec deviations" field, never invented.
+const linkedin = '#'; // placeholder
+const email = 'mailto:'; // placeholder
+const github = 'https://github.com/sanikasurose'; // handle per Doc 2 repo links
+---
+
+<footer class="footer on-espresso">
+  <nav aria-label="Contact">
+    <a href={linkedin} rel="me">LinkedIn</a>
+    <a href={github} rel="me">GitHub</a>
+    <a href={email}>Email</a>
+    {!homepage && <a href="/">Home</a>}
+  </nav>
+  <small>Logo icon: Created by Kim Sun Young from Noun Project.</small>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: 2.5rem clamp(1rem, 4vw, 2.5rem);
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .footer nav a {
+    padding-block: 0.5rem; /* comfortable tap area on mobile */
+  }
+</style>
