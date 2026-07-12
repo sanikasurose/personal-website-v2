@@ -9,11 +9,10 @@ interface Props {
 }
 const { homepage = false } = Astro.props;
 
-// TODO(sanika): LinkedIn URL and email address are not in the handoff docs —
-// placeholders flagged in the PR "Spec deviations" field, never invented.
-const linkedin = '#'; // placeholder
-const email = 'mailto:'; // placeholder
-const github = 'https://github.com/sanikasurose'; // handle per Doc 2 repo links
+// Contact links — LinkedIn + email confirmed by Sanika; GitHub per Doc 2 repo links.
+const linkedin = 'https://linkedin.com/in/sanikasurose';
+const email = 'mailto:sanikasurose@gmail.com';
+const github = 'https://github.com/sanikasurose';
 ---
 
 <footer class="footer on-espresso">
@@ -45,5 +44,12 @@ const github = 'https://github.com/sanikasurose'; // handle per Doc 2 repo links
 
   .footer nav a {
     padding-block: 0.5rem; /* comfortable tap area on mobile */
+  }
+
+  /* Icon credit: de-emphasized — smaller and fainter than the links,
+     still legible cream-on-espresso (base pair is ~16:1, so ample headroom). */
+  .footer small {
+    font-size: 0.75rem;
+    opacity: 0.6;
   }
 </style>
