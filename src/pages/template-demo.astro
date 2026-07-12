@@ -1,0 +1,20 @@
+---
+// ponytail: harness page proving the 7-section template, back-nav, and 4-link
+// footer render — deleted when the real project pages (#11–#15) land.
+// All text below is clearly-marked placeholder, never project claims.
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout
+  title="Placeholder Project"
+  tagline="Placeholder tagline — replaced by locked Doc 2 copy."
+  timeframe="[ placeholder timeframe ]"
+  role="[ placeholder role ]"
+  stack="[ placeholder stack ]"
+  links={[{ label: 'GitHub', href: '#' }]}
+>
+  <p slot="problem">[ placeholder — The Problem copy from Doc 2 §4.x ]</p>
+  <p slot="built">[ placeholder — What Was Built copy from Doc 2 §4.x ]</p>
+  <p slot="highlights">[ placeholder — Technical Highlights copy from Doc 2 §4.x ]</p>
+  <p slot="reflection">[ placeholder — Reflection copy from Doc 2 §4.x ]</p>
+</ProjectLayout>

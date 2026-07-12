@@ -11,5 +11,6 @@ export default defineConfig({
     // Doc 3 §6 — locked: Vercel Analytics (cookie-free page views)
     webAnalytics: { enabled: true },
   }),
-  integrations: [sitemap()],
+  // harness pages stay out of the locked 11-URL sitemap (Doc 3 §2/§4)
+  integrations: [sitemap({ filter: (page) => !page.includes('/template-demo') })],
 });
