@@ -60,7 +60,7 @@
 
 ## Section 3: Component Behavior Notes — Data Moments
 
-**General rule for all five:** fires once, on first scroll-into-view (`IntersectionObserver`, not scroll-position math). Respects `prefers-reduced-motion` by skipping straight to the end-state with no animation.
+**General rule for all five:** fires on scroll-into-view and **replays on each re-entry** — resets to its start state when scrolled out, so a visitor can re-trigger it by scrolling back (`IntersectionObserver`, not scroll-position math; observer stays connected rather than firing once). Respects `prefers-reduced-motion` by skipping straight to the end-state with no animation and no replay. *(Revised from the original "fires once" per Sanika's request — see Doc 1 §4.)*
 
 **1. Piratech — pipeline flow animation**
 - Visualizes: 23 raw findings → 4 confirmed exploitable, 83% noise reduction

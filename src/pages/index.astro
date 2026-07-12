@@ -43,17 +43,18 @@ const sections = ['About', 'Experience', 'Projects', 'Skills', 'Leadership', 'Co
             )}
             {s === 'Skills' && (
               <p class="reveal" data-demo-reveal style="max-width: 24rem;">
-                Harness: CSS reveal moment (revealOnFirstView)
+                Harness: CSS reveal moment (revealOnView)
               </p>
             )}
           </section>
         ))
       }
     </main>
-    <!-- harness: data-moment demo (issue #5) — bar + counter play once on first
-         scroll into view; with prefers-reduced-motion they render finished. -->
+    <!-- harness: data-moment demo (issue #5) — bar + counter play on scroll into
+         view and replay on each re-entry (reset to 0 when scrolled out);
+         with prefers-reduced-motion they render finished. -->
     <script>
-      import { mountMoment, revealOnFirstView } from '../scripts/data-moment';
+      import { mountMoment, revealOnView } from '../scripts/data-moment';
 
       const bar = document.getElementById('demo-bar')!;
       const count = document.getElementById('demo-count')!;
@@ -77,9 +78,14 @@ const sections = ['About', 'Experience', 'Projects', 'Skills', 'Leadership', 'Co
           bar.style.scale = '1 1';
           count.textContent = '100';
         },
+        reset() {
+          bar.getAnimations().forEach((a) => a.cancel());
+          bar.style.scale = '0 1';
+          count.textContent = '0';
+        },
       });
 
-      revealOnFirstView(document.querySelector('[data-demo-reveal]')!);
+      revealOnView(document.querySelector('[data-demo-reveal]')!);
     </script>
     <!-- harness: both footer variants for review — homepage (3 links) then subpage (4) -->
     <p class="label" style="padding: 1rem 2rem">Harness: homepage footer variant</p>
