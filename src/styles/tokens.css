@@ -1,0 +1,86 @@
+/* Design tokens — Doc 1 (docs/handoff/01-brand-design-system.md) §2 Color, §3 Typography, §4 Motion.
+   Palette hex values are locked; the type scale is delegated (Doc 1 §3).
+   Breakpoints (Doc 3 §1): mobile <640px / tablet 640–1024px / desktop >1024px. */
+
+:root {
+  /* ---- Color: primary palette (Doc 1 §2) ---- */
+  --color-clay-red: #A0392B; /* signature accent — a scalpel, not a bucket */
+  --color-cream: #EFE6D3;    /* page background */
+  --color-paper: #FBF8F1;    /* cards / surfaces */
+  --color-charcoal: #241E1B; /* primary text */
+  --color-espresso: #1B1613; /* dark sections — deliberate, not global dark mode */
+
+  /* ---- Color: extended palette (Doc 1 §2) ---- */
+  --color-clay-dark: #7E2A20; /* hover / pressed states */
+  --color-rose: #E0A08F;      /* accent on espresso backgrounds ONLY */
+  --color-blush: #E7D0C3;     /* soft-tint surface: hovered cards, "current" nav */
+  --color-warm-gray: #6B5D55; /* secondary text */
+  --color-border: #E5DBCB;    /* hairlines / dividers */
+
+  /* ---- Color: semantic, data + states only (Doc 1 §2) ---- */
+  --color-sage: #5A6B4F;       /* positive / improvement */
+  --color-amber: #B4791F;      /* attention — large text, fills, chart bars, borders ONLY */
+  --color-amber-text: #8A5A16; /* attention — small text (bright Amber fails contrast) */
+
+  /* ---- Color: semantic aliases (default = light/cream context) ---- */
+  --color-bg: var(--color-cream);
+  --color-surface: var(--color-paper);
+  --color-surface-tint: var(--color-blush);
+  --color-text: var(--color-charcoal);
+  --color-text-secondary: var(--color-warm-gray);
+  --color-accent: var(--color-clay-red);
+  --color-accent-hover: var(--color-clay-dark);
+  --color-hairline: var(--color-border);
+
+  /* ---- Typography: families (Doc 1 §3, self-hosted via @fontsource) ---- */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Roboto', system-ui, sans-serif;
+  --font-mono: 'Courier Prime', 'Courier New', monospace;
+
+  /* ---- Typography: modular scale, major third (1.25) on 1rem base.
+         h1/h2 are fluid via clamp() so the scale holds at all three breakpoints. ---- */
+  --text-sm: 0.875rem;    /* 14px — captions, footnotes */
+  --text-base: 1rem;      /* 16px — body */
+  --text-lg: 1.125rem;    /* 18px — lede / intro paragraphs */
+  --text-h4: 1.25rem;     /* 20px */
+  --text-h3: 1.5625rem;   /* 25px */
+  --text-h2: clamp(1.75rem, 1.35rem + 1.8vw, 2.4414rem);  /* 28px → 39px */
+  --text-h1: clamp(2.25rem, 1.6rem + 2.9vw, 3.0518rem);   /* 36px → 49px */
+
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --font-weight-display: 600; /* Playfair semibold — editorial, not heavy */
+
+  --leading-display: 1.15; /* h1/h2 */
+  --leading-heading: 1.3;  /* h3/h4 */
+  --leading-body: 1.6;
+  --leading-data: 1.4;     /* mono metrics */
+
+  --tracking-display: -0.015em; /* Playfair at large sizes */
+  --tracking-label: 0.08em;     /* uppercase mono eyebrows / data labels */
+
+  /* ---- Motion (Doc 1 §4): subtle by default, expressive on the metrics ---- */
+  --duration-fast: 150ms;   /* hovers, nav, UI transitions */
+  --duration-reveal: 700ms; /* data moments — animate once, on scroll into view */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Card lift: 2–4px rise with a soft shadow (Doc 1 §4 interaction rules) */
+  --lift: -3px;
+  --shadow-card: 0 1px 2px rgb(27 22 19 / 0.06);
+  --shadow-lift: 0 6px 16px rgb(27 22 19 / 0.10);
+}
+
+/* Espresso sections: remapping the semantic aliases bakes in the Doc 1 guardrail —
+   never Clay Red text on Espresso (2.66:1); Rose is the accent here. */
+.on-espresso {
+  --color-bg: var(--color-espresso);
+  --color-surface: var(--color-espresso);
+  --color-text: var(--color-cream);
+  --color-text-secondary: var(--color-rose);
+  --color-accent: var(--color-rose);
+  --color-accent-hover: var(--color-rose);
+  --color-hairline: rgb(239 230 211 / 0.2);
+
+  background: var(--color-bg);
+  color: var(--color-text);
+}
