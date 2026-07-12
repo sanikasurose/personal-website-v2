@@ -12,5 +12,5 @@ export default defineConfig({
     webAnalytics: { enabled: true },
   }),
   // harness pages stay out of the locked 11-URL sitemap (Doc 3 §2/§4)
-  integrations: [sitemap({ filter: (page) => !page.includes('/template-demo') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('demo') })],
 });

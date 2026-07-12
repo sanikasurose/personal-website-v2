@@ -1,0 +1,118 @@
+---
+// Leadership diary template (Doc 2 §7, locked format): an intro block in
+// Sanika's voice above a chronological diary of dated entries, growing over
+// time. Pages #17–#20 pass title/dates/entries as props and slot their locked
+// intro copy; the optional images slot renders only when a page provides
+// photos (MASS and Aerial Robotics launch photo-light with none).
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  dates: string;
+  entries: { date: string; text: string }[];
+}
+const { title, dates, entries } = Astro.props;
+const hasImages = Astro.slots.has('images');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} — Sanika Surose`}</title>
+  </head>
+  <body>
+    <Nav backHref="/#leadership" backLabel="← Back to Leadership" />
+
+    <main class="diary">
+      <header>
+        <h1>{title}</h1>
+        <p class="dates data">{dates}</p>
+      </header>
+
+      <section class="intro">
+        <slot name="intro" />
+      </section>
+
+      <section>
+        <h2>Diary</h2>
+        <ol class="entries">
+          {
+            entries.map((e) => (
+              <li>
+                <span class="data">{e.date}</span> — {e.text}
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      {
+        hasImages && (
+          <section class="images">
+            <slot name="images" />
+          </section>
+        )
+      }
+    </main>
+
+    <Footer />
+
+    <style>
+      .diary {
+        max-width: 42rem; /* ~65ch body measure, matches ProjectLayout */
+        margin-inline: auto;
+        padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+      }
+
+      .dates {
+        margin-top: 0.5rem;
+        font-size: var(--text-sm);
+        color: var(--color-text-secondary);
+      }
+
+      section {
+        margin-top: 3rem;
+      }
+
+      section h2 {
+        margin-bottom: 1rem;
+      }
+
+      .entries {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .entries li {
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--color-hairline);
+      }
+
+      .entries li:last-child {
+        border-bottom: 1px solid var(--color-hairline);
+      }
+
+      .entries .data {
+        font-size: var(--text-sm);
+      }
+
+      .images :global(img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 2px;
+      }
+
+      .images {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+        gap: 1rem;
+      }
+    </style>
+  </body>
+</html>
