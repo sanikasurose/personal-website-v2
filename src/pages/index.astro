@@ -29,10 +29,58 @@ const sections = ['About', 'Experience', 'Projects', 'Skills', 'Leadership', 'Co
         sections.map((s) => (
           <section id={s.toLowerCase()} style="min-height: 70vh; padding: 2rem;">
             <h2>{s}</h2>
+            {s === 'Projects' && (
+              <figure id="demo-moment" style="max-width: 24rem; margin: 2rem 0;">
+                <div
+                  id="demo-bar"
+                  style="height: 0.75rem; background: var(--color-clay-red); scale: 0 1; transform-origin: left;"
+                >
+                </div>
+                <figcaption class="data" style="margin-top: 0.5rem;">
+                  <span id="demo-count">0</span> / 100
+                </figcaption>
+              </figure>
+            )}
+            {s === 'Skills' && (
+              <p class="reveal" data-demo-reveal style="max-width: 24rem;">
+                Harness: CSS reveal moment (revealOnFirstView)
+              </p>
+            )}
           </section>
         ))
       }
     </main>
+    <!-- harness: data-moment demo (issue #5) — bar + counter play once on first
+         scroll into view; with prefers-reduced-motion they render finished. -->
+    <script>
+      import { mountMoment, revealOnFirstView } from '../scripts/data-moment';
+
+      const bar = document.getElementById('demo-bar')!;
+      const count = document.getElementById('demo-count')!;
+
+      mountMoment(document.getElementById('demo-moment')!, {
+        play() {
+          bar.animate([{ scale: '0 1' }, { scale: '1 1' }], {
+            duration: 700,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards',
+          });
+          const t0 = performance.now();
+          const tick = (t: number) => {
+            const p = Math.min((t - t0) / 700, 1);
+            count.textContent = String(Math.round(p * 100));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        },
+        finish() {
+          bar.style.scale = '1 1';
+          count.textContent = '100';
+        },
+      });
+
+      revealOnFirstView(document.querySelector('[data-demo-reveal]')!);
+    </script>
     <!-- harness: both footer variants for review — homepage (3 links) then subpage (4) -->
     <p class="label" style="padding: 1rem 2rem">Harness: homepage footer variant</p>
     <Footer homepage />
