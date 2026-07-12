@@ -100,7 +100,7 @@ Pairing rationale: serif headlines carry warmth and craft; clean sans body keeps
 **Core principle:** "Motion reveals data, never decorates."
 
 **Rules:**
-- Data moments animate **once**, on first scroll into view — no looping, no constant motion competing for attention.
+- Data moments animate on scroll into view and **replay on each re-entry** — they reset to their start state when scrolled out of view, so a visitor can re-trigger them by scrolling up and back down. Still no looping and no motion while they sit in view: the animation runs once per entry, then rests at its end state. *(Revised from the original "animate once, on first scroll into view" per Sanika's explicit request — replay is the intended behavior for all five data moments. The logo page-load animation is separate and remains once-per-session.)*
 - **One hero moment per section, max** — each section earns a single animated focal point, never several fighting at once.
 - **Subtle by default, expressive on the metrics** — UI transitions (hovers, nav) stay quick and understated; the expressive motion budget is spent only on data visualizations that prove the work.
 - **Reduced motion is a non-negotiable accessibility baseline** — `prefers-reduced-motion` must be honored everywhere: animations resolve instantly to their end state (bars pre-shrunk, curves pre-drawn, counters at final value). Nothing breaks, nothing moves.

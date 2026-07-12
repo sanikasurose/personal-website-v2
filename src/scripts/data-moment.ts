@@ -1,13 +1,18 @@
 /* Data-moment base (Doc 1 §4, Doc 3 §3) — the primitive the five data moments
-   (#11–#15) plug into. Each moment supplies two paths:
-     play()   — animate to the end state; fired once, on first scroll into view
+   (#11–#15) plug into. Each moment supplies:
+     play()   — animate to the end state; restarts from the beginning each time
      finish() — jump straight to the end state; nothing moves, nothing breaks
-   Reduced motion always takes the finish() path. Fire-once via
-   IntersectionObserver — no scroll math, no looping, no replay. */
+     reset?() — return to the start state so the next scroll-in replays
+   Moments REPLAY (Doc 1 §4): play() fires each time the element scrolls into
+   view, and reset() fires when it scrolls out, so a visitor can re-trigger by
+   scrolling up and back down. Still no looping and no motion while it sits in
+   view — the animation runs once per entry, then rests at its end state.
+   Reduced motion always takes the finish() path once and never animates. */
 
 export interface Moment {
   play(): void;
   finish(): void;
+  reset?(): void;
 }
 
 /* One hero moment per section, max (Doc 1 §4) — dev-time contract check. */
@@ -27,22 +32,25 @@ export function mountMoment(el: Element, moment: Moment): void {
     return;
   }
 
-  let fired = false; // guards against callbacks already queued when we disconnect
+  // Keep observing (no disconnect): replay on each entry, reset on each exit.
   const observer = new IntersectionObserver(
     (entries) => {
-      if (fired || !entries.some((e) => e.isIntersecting)) return;
-      fired = true;
-      observer.disconnect();
-      moment.play();
+      for (const e of entries) {
+        if (e.isIntersecting) moment.play();
+        else moment.reset?.();
+      }
     },
     { threshold: 0.35 },
   );
   observer.observe(el);
 }
 
-/* CSS-only moments: .reveal → .is-visible (global.css); its reduced-motion
-   end state is already handled there, so play and finish are the same class. */
-export function revealOnFirstView(el: Element): void {
-  const show = () => el.classList.add('is-visible');
-  mountMoment(el, { play: show, finish: show });
+/* CSS-class moments: toggles .is-visible (global.css) so the reveal replays —
+   removing the class on exit resets the animation, re-adding it re-runs it. */
+export function revealOnView(el: Element): void {
+  mountMoment(el, {
+    play: () => el.classList.add('is-visible'),
+    finish: () => el.classList.add('is-visible'),
+    reset: () => el.classList.remove('is-visible'),
+  });
 }

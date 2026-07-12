@@ -17,20 +17,27 @@ let reduced = false;
 globalThis.matchMedia = () => ({ matches: reduced });
 
 const fakeEl = { closest: () => null };
-const counts = () => ({ play: 0, finish: 0 });
+const counts = () => ({ play: 0, finish: 0, reset: 0 });
 
 const { mountMoment } = await import('../src/scripts/data-moment.ts');
 
-// 1. Normal path: fires play() exactly once, on first intersection only.
+// 1. Normal path: replays — play() on each entry, reset() on each exit (Doc 1 §4).
 let c = counts();
-mountMoment(fakeEl, { play: () => c.play++, finish: () => c.finish++ });
+mountMoment(fakeEl, {
+  play: () => c.play++,
+  finish: () => c.finish++,
+  reset: () => c.reset++,
+});
 const io = observers.at(-1);
-io.cb([{ isIntersecting: false }]);
+io.cb([{ isIntersecting: false }]); // initial out-of-view: resets to start (idempotent)
 assert.equal(c.play, 0, 'must not fire before scroll into view');
 io.cb([{ isIntersecting: true }]);
-io.cb([{ isIntersecting: true }]); // queued callback after disconnect
+assert.equal(c.play, 1, 'plays on first scroll into view');
+const resetsBeforeExit = c.reset;
+io.cb([{ isIntersecting: false }]);
+assert.equal(c.reset, resetsBeforeExit + 1, 'resets when scrolled out of view');
 io.cb([{ isIntersecting: true }]);
-assert.equal(c.play, 1, 'must fire exactly once — no looping, no replay');
+assert.equal(c.play, 2, 'replays each time it re-enters the viewport');
 assert.equal(c.finish, 0, 'normal path must not take finish()');
 
 // 2. Reduced motion: finish() immediately, play() never, nothing observed.

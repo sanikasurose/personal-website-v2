@@ -81,9 +81,9 @@ const { title, tagline, timeframe, role, stack, links } = Astro.props;
     <Footer />
 
     <script>
-      import { revealOnFirstView } from '../scripts/data-moment';
+      import { revealOnView } from '../scripts/data-moment';
       // Wires the fallback placeholder only; real moments mount themselves.
-      document.querySelectorAll('[data-moment-placeholder]').forEach(revealOnFirstView);
+      document.querySelectorAll('[data-moment-placeholder]').forEach(revealOnView);
     </script>
 
     <style>
