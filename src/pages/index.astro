@@ -1,6 +1,10 @@
 ---
-// ponytail: placeholder page — real pages and layout land in issues #3+
+// ponytail: minimal harness to demo the nav (issue #3) — real homepage sections
+// replace these in issues #4+. Headings mirror the Doc 3 §1 nav items only.
 import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+
+const sections = ['About', 'Experience', 'Projects', 'Skills', 'Leadership', 'Contact'];
 ---
 
 <!doctype html>
@@ -11,6 +15,22 @@ import '../styles/global.css';
     <title>Sanika Surose</title>
   </head>
   <body>
-    <h1>Sanika Surose</h1>
+    <Nav />
+    <main>
+      <section
+        id="hero"
+        data-nav-theme="red"
+        style="background: var(--color-clay-red); color: var(--color-cream); min-height: 90vh; display: grid; place-content: center;"
+      >
+        <h1>Sanika Surose</h1>
+      </section>
+      {
+        sections.map((s) => (
+          <section id={s.toLowerCase()} style="min-height: 70vh; padding: 2rem;">
+            <h2>{s}</h2>
+          </section>
+        ))
+      }
+    </main>
   </body>
 </html>

@@ -1,0 +1,287 @@
+---
+// Sticky contrast-inverting nav (Doc 3 §1).
+// Homepage: <Nav /> — anchor links + active highlight + mobile panel.
+// Subpages: <Nav backHref="/" backLabel="← Back to Portfolio" /> — logo + back link.
+// Sections that need the inverted (Paper) nav over them declare data-nav-theme="red".
+interface Props {
+  backHref?: string;
+  backLabel?: string;
+}
+const { backHref, backLabel } = Astro.props;
+
+const items = ['About', 'Experience', 'Projects', 'Skills', 'Leadership', 'Contact'];
+---
+
+<header class="nav" data-nav>
+  <a class="nav-logo" href="/">Sanika Surose</a>
+
+  {
+    backHref ? (
+      <a class="nav-back" href={backHref}>
+        {backLabel}
+      </a>
+    ) : (
+      <>
+        <nav class="nav-links" aria-label="Sections">
+          {items.map((item) => (
+            <a href={`#${item.toLowerCase()}`}>{item}</a>
+          ))}
+          <span class="nav-marker" aria-hidden="true" data-marker></span>
+        </nav>
+
+        <button
+          class="nav-burger"
+          aria-label="Open menu"
+          aria-expanded="false"
+          data-burger
+        >
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <path d="M2 5h18M2 11h18M2 17h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <dialog class="nav-panel" data-panel aria-label="Menu">
+          <button class="nav-close" aria-label="Close menu" data-close>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <nav aria-label="Sections">
+            {items.map((item) => (
+              <a href={`#${item.toLowerCase()}`}>{item}</a>
+            ))}
+          </nav>
+        </dialog>
+      </>
+    )
+  }
+</header>
+
+<style is:global>
+  /* Native smooth anchor scroll, offset for the sticky header; the global
+     reduced-motion baseline flips scroll-behavior back to auto. */
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--nav-h, 4rem);
+  }
+</style>
+
+<style>
+  .nav {
+    --nav-h: 4rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: var(--nav-h);
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+
+    /* Light state (default, Doc 3 §1): Paper bg, Clay Red text, #E5DBCB hairline.
+       Active over red sections and on subpages without colored blocks. */
+    background: var(--color-paper);
+    color: var(--color-clay-red);
+    border-bottom: 1px solid var(--color-border);
+    transition:
+      background var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+
+  /* Red state: over light (Paper/Cream) sections — Clay Red bg, Cream text,
+     Clay Dark hairline. Toggled by the IntersectionObserver below. */
+  .nav.nav--red {
+    background: var(--color-clay-red);
+    color: var(--color-cream);
+    border-bottom-color: var(--color-clay-dark);
+  }
+
+  .nav a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nav-logo {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--text-h4);
+  }
+
+  .nav-links {
+    position: relative;
+    display: flex;
+    gap: 1.25rem;
+    font-size: var(--text-sm);
+  }
+
+  .nav-links a:hover,
+  .nav-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+  }
+
+  /* Active-section marker — slides between links (Doc 1 §4). currentColor so it
+     stays Clay Red on the light nav and legible (Cream) on the red nav. */
+  .nav-marker {
+    position: absolute;
+    bottom: -0.35rem;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: currentColor;
+    transition: translate var(--duration-fast) var(--ease-out);
+  }
+
+  .nav-back {
+    font-size: var(--text-sm);
+  }
+
+  .nav-burger,
+  .nav-close {
+    display: none;
+    padding: 0.75rem; /* 22px icon + padding ≥ 44px tap target */
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* Mobile <640 (Doc 3 §1): logo top-left, hamburger top-right, slide-in panel */
+  @media (max-width: 639.98px) {
+    .nav-links {
+      display: none;
+    }
+
+    .nav-burger,
+    .nav-close {
+      display: block;
+    }
+
+    .nav-panel {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: min(20rem, 85vw);
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 1.25rem;
+      border: 0;
+      border-left: 1px solid var(--color-border);
+      background: var(--color-cream);
+      color: var(--color-charcoal);
+    }
+
+    .nav-panel[open] {
+      animation: slide-in var(--duration-fast) var(--ease-out);
+    }
+
+    .nav-panel::backdrop {
+      background: rgb(27 22 19 / 0.4);
+    }
+
+    .nav-close {
+      margin-left: auto;
+    }
+
+    .nav-panel nav {
+      display: grid;
+      gap: 1.5rem;
+      padding: 1.5rem 0.75rem;
+    }
+
+    .nav-panel nav a {
+      color: var(--color-charcoal);
+      font-family: var(--font-display);
+      font-weight: var(--font-weight-display);
+      font-size: var(--text-h3);
+      text-decoration: none;
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      translate: 100% 0;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-nav]')!;
+  const marker = header.querySelector<HTMLElement>('[data-marker]');
+  const links = [...header.querySelectorAll<HTMLAnchorElement>('.nav-links a')];
+
+  // Contrast inversion + active-section highlight share one observer: a band the
+  // height of the header. The intersecting section furthest down the page is the
+  // one behind the header. (IntersectionObserver per Doc 3 §3 — no scroll math.)
+  const targets = [
+    ...document.querySelectorAll<HTMLElement>(
+      links.map((l) => l.hash).concat('[data-nav-theme]').join(','),
+    ),
+  ];
+
+  const behind = new Set<HTMLElement>();
+  let observer: IntersectionObserver | undefined;
+
+  function update() {
+    let current: HTMLElement | undefined;
+    for (const el of behind) {
+      if (!current || el.getBoundingClientRect().top > current.getBoundingClientRect().top) {
+        current = el;
+      }
+    }
+    header.classList.toggle('nav--red', current?.dataset.navTheme !== 'red');
+    const active = links.find((l) => current && l.hash === `#${current.id}`);
+    for (const l of links) {
+      if (l === active) l.setAttribute('aria-current', 'location');
+      else l.removeAttribute('aria-current');
+    }
+    if (marker) {
+      marker.style.width = active ? `${active.offsetWidth}px` : '0';
+      if (active) marker.style.translate = `${active.offsetLeft}px 0`;
+    }
+  }
+
+  function observe() {
+    observer?.disconnect();
+    behind.clear();
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) behind.add(e.target as HTMLElement);
+          else behind.delete(e.target as HTMLElement);
+        }
+        update();
+      },
+      // Shrink the viewport to the header strip only.
+      { rootMargin: `0px 0px ${header.offsetHeight - window.innerHeight}px 0px` },
+    );
+    for (const t of targets) observer.observe(t);
+  }
+
+  if (targets.length) {
+    observe();
+    let raf = 0;
+    window.addEventListener('resize', () => {
+      // ponytail: observer band depends on viewport height — rebuild, rAF-debounced
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(observe);
+    });
+  }
+
+  // Mobile panel: native <dialog> supplies focus trap, Escape, and inert page.
+  const burger = header.querySelector<HTMLButtonElement>('[data-burger]');
+  const panel = header.querySelector<HTMLDialogElement>('[data-panel]');
+  if (burger && panel) {
+    burger.addEventListener('click', () => {
+      panel.showModal();
+      burger.setAttribute('aria-expanded', 'true');
+    });
+    panel.addEventListener('close', () => burger.setAttribute('aria-expanded', 'false'));
+    panel.addEventListener('click', (e) => {
+      // Close on link tap so anchor scroll is visible behind the panel.
+      if ((e.target as HTMLElement).closest('a, [data-close]')) panel.close();
+    });
+  }
+</script>
