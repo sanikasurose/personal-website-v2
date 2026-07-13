@@ -1,0 +1,29 @@
+---
+// ponytail: harness page proving the logo draw-on — deleted when the mark
+// mounts on the real homepage. Excluded from the sitemap by the 'demo' filter.
+// To replay: clear sessionStorage (the draw plays once per session).
+import '../styles/global.css';
+import LogoMark from '../components/LogoMark.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logo demo — Sanika Surose</title>
+  </head>
+  <body>
+    <main class="demo">
+      <LogoMark />
+    </main>
+  </body>
+</html>
+
+<style>
+  .demo {
+    max-width: 20rem;
+    margin: 4rem auto;
+    padding: 0 1rem;
+  }
+</style>

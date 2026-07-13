@@ -1,0 +1,56 @@
+---
+// Large rose-curve mark with the page-load draw-on (Doc 1 §5).
+// The SVG is Sanika's traced iPad artwork, inlined verbatim — only the XML
+// prolog/comment before <svg> is dropped for HTML embedding. The path data is
+// never modified; the draw-on strokes the existing path's own outline, then
+// fades in its fill and settles to the untouched static mark.
+// This is a page-load brand moment, NOT a data moment: it plays once per
+// session (sessionStorage gate), never on scroll, never replayed.
+import raw from '../../assets/logo/rose_curve_graphic.svg?raw';
+const mark = raw.slice(raw.indexOf('<svg'));
+---
+
+<div class="logo-mark" role="img" aria-label="Sanika Surose logo" set:html={mark} />
+
+{/* is:inline + placed right after the mark: runs synchronously before first
+    paint, so the animated first load never flashes the static mark. */}
+<script is:inline>
+  (() => {
+    const path = document.querySelector('.logo-mark svg path');
+    if (!path || typeof path.animate !== 'function') return;
+    const KEY = 'logo-mark-played';
+    let played = false;
+    try {
+      played = !!sessionStorage.getItem(KEY);
+      sessionStorage.setItem(KEY, '1');
+    } catch {}
+    // Reduced motion or already played this session: static mark, as delivered.
+    if (played || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const len = path.getTotalLength();
+    path.style.stroke = 'var(--color-accent, #A0392B)';
+    path.style.strokeWidth = '4'; /* thin at the mark's 2186×3146 viewBox */
+    path.style.strokeDasharray = String(len);
+
+    const draw = path.animate(
+      [
+        { strokeDashoffset: `${len}`, fillOpacity: 0 },
+        { strokeDashoffset: '0', fillOpacity: 0, offset: 0.8 },
+        { strokeDashoffset: '0', fillOpacity: 1 },
+      ],
+      { duration: 3000, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+    draw.onfinish = () => {
+      // Settle: clear every inline override so the DOM ends exactly as delivered.
+      path.removeAttribute('style');
+    };
+  })();
+</script>
+
+<style>
+  .logo-mark :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
