@@ -274,8 +274,9 @@ I stopped after the core detection loop and state machine were solid — face re
 ## 6. Skills Section
 
 **Format:** single continuous banner, all 31 technologies mixed — no category grouping.
-**Motion:** scroll-linked — moves in response to page scroll position (not an auto-playing marquee).
-**Display:** icon only, no name labels underneath.
+**Motion:** continuous auto-scrolling marquee — the full row scrolls horizontally left-to-right at constant speed on a seamless infinite loop (the list is duplicated so one copy enters from the left as the other exits right, with no visible reset or jump). Pauses on hover/focus. *(Per Sanika: this banner is a deliberate exception to Doc 1 §4's "no looping / no constant motion" rule — that rule still governs the five data moments, which stay scroll-linked / replay. Only the skills banner loops.)*
+**Display:** logo **and** name — each technology shows its logo followed immediately by its name to the right (e.g. Python logo + "Python"). *(Revised from the earlier "icon only" per Sanika.)*
+**Reduced motion:** no auto-scroll — a single static row, horizontally scrollable by hand so every skill stays reachable.
 
 **Full technology list (31):**
 Python, SQL, Java, C/C++, TypeScript (Node.js), Bash, FastAPI, LangChain/LangGraph, React, Spring Boot, Angular, Microsoft Azure, AWS, Docker, Git, GitHub Actions, Jenkins, Linux, PostgreSQL, Redis, MySQL, SQLite, Qdrant, pandas, NumPy, scikit-learn, SciPy, PyTorch, TensorFlow, Transformers, Matplotlib
