@@ -1,0 +1,31 @@
+---
+// ponytail: harness proving the banner — all Doc 2 §6 icons render and the
+// strip pans with scroll. Deleted when the banner mounts on the homepage (#9).
+// Excluded from the sitemap by the 'demo' filter. Spacer text is obviously
+// placeholder, never site copy.
+import '../styles/global.css';
+import SkillsBanner from '../components/SkillsBanner.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skills banner demo — Sanika Surose</title>
+  </head>
+  <body>
+    <main>
+      <p class="spacer">[ scroll down — the banner pans with scroll position ]</p>
+      <SkillsBanner />
+      <p class="spacer">[ scroll back up — it pans back ]</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  .spacer {
+    min-height: 120vh;
+    padding: 2rem;
+  }
+</style>
