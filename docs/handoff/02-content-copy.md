@@ -274,8 +274,8 @@ I stopped after the core detection loop and state machine were solid — face re
 ## 6. Skills Section
 
 **Format:** single continuous banner, all 31 technologies mixed — no category grouping.
-**Motion:** scroll-linked — moves in response to page scroll position (not an auto-playing marquee).
-**Display:** icon only, no name labels underneath.
+**Motion:** continuous looping sweep — the icons fade in left-to-right on a gentle, ambient repeating loop (not tied to scroll). *(Per Sanika: this banner is a deliberate exception to Doc 1 §4's "no looping / no constant motion" rule — that rule still governs the five data moments, which stay scroll-linked / replay. Only the skills banner loops.)*
+**Display:** icon **and** name label — each technology shows its logo with its name (revised from the earlier "icon only" per Sanika).
 
 **Full technology list (31):**
 Python, SQL, Java, C/C++, TypeScript (Node.js), Bash, FastAPI, LangChain/LangGraph, React, Spring Boot, Angular, Microsoft Azure, AWS, Docker, Git, GitHub Actions, Jenkins, Linux, PostgreSQL, Redis, MySQL, SQLite, Qdrant, pandas, NumPy, scikit-learn, SciPy, PyTorch, TensorFlow, Transformers, Matplotlib

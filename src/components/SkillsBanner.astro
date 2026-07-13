@@ -1,8 +1,9 @@
 ---
 // Skills banner (Doc 2 §6): single continuous strip, every technology in the
-// locked list, doc order, no category grouping, icon-only. Scroll-linked —
-// the strip pans horizontally with page scroll via the shared scrollLink
-// primitive (never an auto-playing marquee).
+// locked list, doc order, no category grouping. Each item shows its logo AND
+// its name. Motion is a continuous looping sweep — icons fade in left-to-right
+// on a gentle repeating loop (ambient, not scroll-linked). Per Doc 2 §6 this is
+// a deliberate exception to Doc 1 §4's no-looping rule, scoped to this banner.
 // Icons are inlined at build time (zero runtime icon JS): devicon originals
 // where available, simple-icons for SciPy / LangChain / Qdrant / Hugging Face
 // (Transformers). SQL has no logo anywhere — it gets a plain database-cylinder
@@ -64,42 +65,56 @@ const icons: { name: string; svg: string; cls?: string }[] = [
 <div class="skills-banner">
   <ul class="skills-track" aria-label="Technologies">
     {
-      icons.map(({ name, svg, cls }) => (
-        <li role="img" aria-label={name} class={cls}>
-          <span aria-hidden="true" set:html={svg} />
+      icons.map(({ name, svg, cls }, i) => (
+        <li class={cls} style={`--i:${i}`} data-name={name}>
+          <span class="icon" aria-hidden="true" set:html={svg} />
+          <span class="name">{name}</span>
         </li>
       ))
     }
   </ul>
 </div>
 
-<script>
-  import { scrollLink } from '../scripts/data-moment';
-
-  const banner = document.querySelector<HTMLElement>('.skills-banner');
-  const track = banner?.querySelector<HTMLElement>('.skills-track');
-  if (banner && track) {
-    scrollLink(banner, (p) => {
-      // Recomputed per frame (already rAF-throttled) so resize stays correct.
-      const max = Math.max(0, track.scrollWidth - banner.clientWidth);
-      track.style.transform = `translateX(${-p * max}px)`;
-    });
-  }
-</script>
-
 <style>
   .skills-banner {
-    overflow: hidden;
+    overflow-x: auto;
+    scrollbar-width: none; /* the sweep is the motion; hide the scrollbar chrome */
+  }
+  .skills-banner::-webkit-scrollbar {
+    display: none;
   }
   .skills-track {
     display: flex;
-    align-items: center;
-    gap: 2.5rem;
+    align-items: flex-start;
+    gap: 2rem;
     width: max-content;
     margin: 0;
     padding: 1rem 0;
     list-style: none;
-    will-change: transform;
+  }
+  .skills-track li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: 5rem;
+    /* Continuous looping sweep: each item runs the same fade, offset by its
+       index so the bright point travels left-to-right and repeats. Negative
+       delays put every item mid-cycle from the first frame (no startup flash). */
+    animation: skill-sweep 5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.14s);
+  }
+  @keyframes skill-sweep {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .skills-track .icon {
+    display: block;
   }
   .skills-track :global(svg) {
     display: block;
@@ -107,10 +122,24 @@ const icons: { name: string; svg: string; cls?: string }[] = [
     height: 2.5rem;
   }
   /* AWS only ships as its wordmark — keep it optically level with the squares */
-  li[aria-label='AWS'] :global(svg) {
+  li[data-name='AWS'] :global(svg) {
     width: 3.5rem;
+  }
+  .skills-track .name {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    text-align: center;
+    line-height: 1.2;
   }
   .accent {
     color: var(--color-accent);
+  }
+
+  /* Reduced motion: no loop — every item fully visible and static. */
+  @media (prefers-reduced-motion: reduce) {
+    .skills-track li {
+      animation: none;
+      opacity: 1;
+    }
   }
 </style>
