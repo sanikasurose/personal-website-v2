@@ -19,7 +19,7 @@ globalThis.matchMedia = () => ({ matches: reduced });
 const fakeEl = { closest: () => null };
 const counts = () => ({ play: 0, finish: 0, reset: 0 });
 
-const { mountMoment } = await import('../src/scripts/data-moment.ts');
+const { mountMoment, scrollLink } = await import('../src/scripts/data-moment.ts');
 
 // 1. Normal path: replays — play() on each entry, reset() on each exit (Doc 1 §4).
 let c = counts();
@@ -48,5 +48,27 @@ mountMoment(fakeEl, { play: () => c.play++, finish: () => c.finish++ });
 assert.equal(c.finish, 1, 'reduced motion must jump straight to end state');
 assert.equal(c.play, 0, 'reduced motion must never animate');
 assert.equal(observers.length, before, 'reduced motion must not observe at all');
+
+// 3. Scroll-linked path (quantitative moments): progress tracks scroll position.
+globalThis.window = { innerHeight: 1000, addEventListener() {} };
+globalThis.requestAnimationFrame = (fn) => fn(0);
+const rectEl = (top, height) => ({ getBoundingClientRect: () => ({ top, height }) });
+
+reduced = false;
+let p;
+const capture = (v) => (p = v);
+scrollLink(rectEl(1000, 200), capture); // top at viewport bottom → about to enter
+assert.equal(p, 0, 'progress 0 when the element top sits at the viewport bottom');
+scrollLink(rectEl(-200, 200), capture); // bottom risen past viewport top → done
+assert.equal(p, 1, 'progress 1 once the element has fully passed the top');
+scrollLink(rectEl(400, 200), capture); // mid-travel
+assert.ok(p > 0 && p < 1, 'progress is between 0 and 1 mid-travel');
+scrollLink(rectEl(5000, 200), capture); // far below → clamped, never negative
+assert.equal(p, 0, 'progress clamps to 0 (never negative) when far below the fold');
+
+reduced = true;
+p = -1;
+scrollLink(rectEl(1000, 200), capture);
+assert.equal(p, 1, 'reduced motion pins scroll-linked moments to the end state (1)');
 
 console.log('data-moment self-check: OK');

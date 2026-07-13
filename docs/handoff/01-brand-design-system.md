@@ -100,7 +100,10 @@ Pairing rationale: serif headlines carry warmth and craft; clean sans body keeps
 **Core principle:** "Motion reveals data, never decorates."
 
 **Rules:**
-- Data moments animate on scroll into view and **replay on each re-entry** — they reset to their start state when scrolled out of view, so a visitor can re-trigger them by scrolling up and back down. Still no looping and no motion while they sit in view: the animation runs once per entry, then rests at its end state. *(Revised from the original "animate once, on first scroll into view" per Sanika's explicit request — replay is the intended behavior for all five data moments. The logo page-load animation is separate and remains once-per-session.)*
+- Data moments re-trigger on scroll rather than firing once, in one of two patterns by moment type:
+  - **Quantitative moments** (Piratech pipeline 23→4, neurosnake-rl counter) are **scroll-linked** — their progress is bound to scroll position, filling 0→100 as the section rises through the viewport and draining back to 0 as the visitor scrolls up. This matches the Skills banner's own scroll-linked motion (Doc 2 §6).
+  - **The other three** (Surose OS video, Committr screenshot, Doorman FSM) **replay on each re-entry** — they play on scroll into view and reset to their start state when scrolled out.
+  - Either way: scroll stays native (scroll-linked ≠ scroll-jacking), no looping, and no motion while a moment sits at rest in view. *(Revised twice per Sanika's explicit requests: original "animate once" → replay for all, then quantitative moments → scroll-linked. The logo page-load animation is separate and remains once-per-session.)*
 - **One hero moment per section, max** — each section earns a single animated focal point, never several fighting at once.
 - **Subtle by default, expressive on the metrics** — UI transitions (hovers, nav) stay quick and understated; the expressive motion budget is spent only on data visualizations that prove the work.
 - **Reduced motion is a non-negotiable accessibility baseline** — `prefers-reduced-motion` must be honored everywhere: animations resolve instantly to their end state (bars pre-shrunk, curves pre-drawn, counters at final value). Nothing breaks, nothing moves.

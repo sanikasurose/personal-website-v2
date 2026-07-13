@@ -60,17 +60,17 @@
 
 ## Section 3: Component Behavior Notes — Data Moments
 
-**General rule for all five:** fires on scroll-into-view and **replays on each re-entry** — resets to its start state when scrolled out, so a visitor can re-trigger it by scrolling back (`IntersectionObserver`, not scroll-position math; observer stays connected rather than firing once). Respects `prefers-reduced-motion` by skipping straight to the end-state with no animation and no replay. *(Revised from the original "fires once" per Sanika's request — see Doc 1 §4.)*
+**General rule for all five:** moments re-trigger on scroll rather than firing once, in two patterns (see Doc 1 §4). **Quantitative moments (Piratech, neurosnake-rl) are scroll-linked** — bar fill / counter value map to a 0–1 scroll-progress value, filling 0→100 as the section rises through the viewport and draining back to 0 on scroll up. **The other three (Surose OS, Committr, Doorman) replay on re-entry** via `IntersectionObserver` (play on scroll into view, reset on scroll out; observer stays connected rather than firing once). Both respect `prefers-reduced-motion` by pinning straight to the end-state with no motion. *(Revised per Sanika's requests — see Doc 1 §4.)*
 
 **1. Piratech — pipeline flow animation**
 - Visualizes: 23 raw findings → 4 confirmed exploitable, 83% noise reduction
-- Behavior: stages animate left-to-right (raw findings → AI reasoning layer → confirmed results); numbers count up/down as each stage resolves
+- Behavior: **scroll-linked** — stages resolve left-to-right (raw findings → AI reasoning layer → confirmed results) and the numbers count 23→4 as the visitor scrolls the section up through the viewport, reversing on scroll up
 - **Required label:** must display as a self-reported testing result (e.g. "from my own testing during the hackathon"), never presented as a repo-verified metric
 - Data source: none — an authored animation, not a real-time feed
 
 **2. neurosnake-rl — version-evolution timeline**
 - Visualizes: v0.1 (Snake) → v0.2 (MLP DQN) → v0.3 (CNN) → v0.4 (Double DQN) → v0.5 (experiment DB) → v1.0, plus 8,000+ episodes trained / best score 21
-- Behavior: horizontal timeline draws left-to-right, version markers appear sequentially, episode/score stat ticks up alongside
+- Behavior: **scroll-linked** — the horizontal timeline draws left-to-right, version markers reveal sequentially, and the episode/score stat ticks up, all bound to scroll position through the section (reverses on scroll up)
 - Source: doubly verified (resume bullet + repo commit history) — no labeling caveat needed
 
 **3. Surose OS — SSH terminal screen recording**
