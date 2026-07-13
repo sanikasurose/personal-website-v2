@@ -1,9 +1,11 @@
 ---
-// Skills banner (Doc 2 §6): single continuous strip, every technology in the
-// locked list, doc order, no category grouping. Each item shows its logo AND
-// its name. Motion is a continuous looping sweep — icons fade in left-to-right
-// on a gentle repeating loop (ambient, not scroll-linked). Per Doc 2 §6 this is
-// a deliberate exception to Doc 1 §4's no-looping rule, scoped to this banner.
+// Skills banner (Doc 2 §6): every technology in the locked list, doc order, no
+// category grouping. Each item is logo + name side by side (e.g. Python logo
+// then "Python"). Motion is a seamless infinite marquee — the whole row auto-
+// scrolls left-to-right at constant speed; the list is duplicated so one copy
+// enters from the left as the other exits right, with no visible reset. Per
+// Doc 2 §6 this is a deliberate exception to Doc 1 §4's no-looping rule, scoped
+// to this banner. Pauses on hover/focus (WCAG 2.2.2); reduced motion = static.
 // Icons are inlined at build time (zero runtime icon JS): devicon originals
 // where available, simple-icons for SciPy / LangChain / Qdrant / Hugging Face
 // (Transformers). SQL has no logo anywhere — it gets a plain database-cylinder
@@ -63,83 +65,101 @@ const icons: { name: string; svg: string; cls?: string }[] = [
 ---
 
 <div class="skills-banner">
-  <ul class="skills-track" aria-label="Technologies">
-    {
-      icons.map(({ name, svg, cls }, i) => (
-        <li class={cls} style={`--i:${i}`} data-name={name}>
-          <span class="icon" aria-hidden="true" set:html={svg} />
-          <span class="name">{name}</span>
-        </li>
-      ))
-    }
-  </ul>
+  <div class="marquee">
+    <ul class="skills-list" aria-label="Technologies">
+      {
+        icons.map(({ name, svg, cls }) => (
+          <li class={cls} data-name={name}>
+            <span class="icon" aria-hidden="true" set:html={svg} />
+            <span class="name">{name}</span>
+          </li>
+        ))
+      }
+    </ul>
+    {/* identical duplicate so the loop is seamless — hidden from a11y tree */}
+    <ul class="skills-list" aria-hidden="true">
+      {
+        icons.map(({ name, svg, cls }) => (
+          <li class={cls} data-name={name}>
+            <span class="icon" aria-hidden="true" set:html={svg} />
+            <span class="name">{name}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </div>
 
 <style>
   .skills-banner {
-    overflow-x: auto;
-    scrollbar-width: none; /* the sweep is the motion; hide the scrollbar chrome */
+    overflow: hidden;
   }
-  .skills-banner::-webkit-scrollbar {
-    display: none;
-  }
-  .skills-track {
+  .marquee {
     display: flex;
-    align-items: flex-start;
-    gap: 2rem;
     width: max-content;
+    /* Seamless infinite conveyor: two identical copies sit side by side, so
+       translating by exactly one copy's width (-50% of the pair) and looping
+       back to 0 lands on an identical frame — no visible reset. -50% -> 0 moves
+       the row left-to-right (items exit the right edge, re-enter from the left). */
+    animation: skills-marquee 45s linear infinite;
+  }
+  /* Pause on hover/focus so a reader can stop it (WCAG 2.2.2). */
+  .marquee:hover,
+  .marquee:focus-within {
+    animation-play-state: paused;
+  }
+  @keyframes skills-marquee {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  .skills-list {
+    display: flex;
+    align-items: center;
     margin: 0;
     padding: 1rem 0;
     list-style: none;
   }
-  .skills-track li {
+  .skills-list li {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
-    width: 5rem;
-    /* Continuous looping sweep: each item runs the same fade, offset by its
-       index so the bright point travels left-to-right and repeats. Negative
-       delays put every item mid-cycle from the first frame (no startup flash). */
-    animation: skill-sweep 5s ease-in-out infinite;
-    animation-delay: calc(var(--i) * -0.14s);
+    gap: 0.6rem; /* logo, then its name immediately to the right */
+    margin-right: 2.5rem; /* uniform trailing gap keeps both copies equal width */
+    white-space: nowrap;
   }
-  @keyframes skill-sweep {
-    0%,
-    100% {
-      opacity: 0.45;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-  .skills-track .icon {
-    display: block;
-  }
-  .skills-track :global(svg) {
+  .skills-list :global(svg) {
     display: block;
     width: 2.5rem;
     height: 2.5rem;
+    flex: none;
   }
   /* AWS only ships as its wordmark — keep it optically level with the squares */
   li[data-name='AWS'] :global(svg) {
     width: 3.5rem;
   }
-  .skills-track .name {
+  .skills-list .name {
     font-size: var(--text-sm);
     color: var(--color-text-secondary);
-    text-align: center;
-    line-height: 1.2;
+    line-height: 1;
   }
   .accent {
     color: var(--color-accent);
   }
 
-  /* Reduced motion: no loop — every item fully visible and static. */
+  /* Reduced motion: no auto-scroll. Drop the duplicate and let the single row
+     scroll by hand, so every skill stays reachable without motion. */
   @media (prefers-reduced-motion: reduce) {
-    .skills-track li {
+    .skills-banner {
+      overflow-x: auto;
+    }
+    .marquee {
       animation: none;
-      opacity: 1;
+    }
+    .skills-list[aria-hidden] {
+      display: none;
     }
   }
 </style>
