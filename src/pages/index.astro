@@ -50,39 +50,18 @@ const sections = ['About', 'Experience', 'Projects', 'Skills', 'Leadership', 'Co
         ))
       }
     </main>
-    <!-- harness: data-moment demo (issue #5) — bar + counter play on scroll into
-         view and replay on each re-entry (reset to 0 when scrolled out);
-         with prefers-reduced-motion they render finished. -->
+    <!-- harness: data-moment demo — the quantitative moment (Piratech/neurosnake
+         style) is SCROLL-LINKED: bar fill + counter track scroll position, 0→100
+         scrolling down and 100→0 scrolling up. Reduced motion pins it to 100. -->
     <script>
-      import { mountMoment, revealOnView } from '../scripts/data-moment';
+      import { scrollLink, revealOnView } from '../scripts/data-moment';
 
       const bar = document.getElementById('demo-bar')!;
       const count = document.getElementById('demo-count')!;
 
-      mountMoment(document.getElementById('demo-moment')!, {
-        play() {
-          bar.animate([{ scale: '0 1' }, { scale: '1 1' }], {
-            duration: 700,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            fill: 'forwards',
-          });
-          const t0 = performance.now();
-          const tick = (t: number) => {
-            const p = Math.min((t - t0) / 700, 1);
-            count.textContent = String(Math.round(p * 100));
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        },
-        finish() {
-          bar.style.scale = '1 1';
-          count.textContent = '100';
-        },
-        reset() {
-          bar.getAnimations().forEach((a) => a.cancel());
-          bar.style.scale = '0 1';
-          count.textContent = '0';
-        },
+      scrollLink(document.getElementById('demo-moment')!, (p) => {
+        bar.style.scale = `${p} 1`;
+        count.textContent = String(Math.round(p * 100));
       });
 
       revealOnView(document.querySelector('[data-demo-reveal]')!);

@@ -54,3 +54,36 @@ export function revealOnView(el: Element): void {
     reset: () => el.classList.remove('is-visible'),
   });
 }
+
+/* Scroll-linked moments (Doc 1 §4 / Doc 3 §3) — for the QUANTITATIVE moments
+   only (Piratech pipeline 23→4, neurosnake counter). Progress is bound to
+   scroll position: 0 when the element's top sits at the viewport bottom (about
+   to enter), 1 once its bottom has risen past the viewport top. Fills 0→1 on
+   the way down, drains 1→0 on the way back up. Native scroll only — no
+   scroll-jacking. Reduced motion pins to the end state (1) with no linking.
+   `onProgress` receives a clamped 0–1 value; the caller maps it to bar fill,
+   counter value, etc. Video / screenshot / FSM moments use mountMoment instead. */
+export function scrollLink(el: Element, onProgress: (p: number) => void): void {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    onProgress(1);
+    return;
+  }
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const p = (vh - r.top) / (vh + r.height);
+    onProgress(Math.min(1, Math.max(0, p)));
+  };
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update(); // set initial state without waiting for the first scroll
+}
