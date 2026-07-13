@@ -1,0 +1,116 @@
+---
+// Skills banner (Doc 2 §6): single continuous strip, every technology in the
+// locked list, doc order, no category grouping, icon-only. Scroll-linked —
+// the strip pans horizontally with page scroll via the shared scrollLink
+// primitive (never an auto-playing marquee).
+// Icons are inlined at build time (zero runtime icon JS): devicon originals
+// where available, simple-icons for SciPy / LangChain / Qdrant / Hugging Face
+// (Transformers). SQL has no logo anywhere — it gets a plain database-cylinder
+// mark in the accent token, deliberately generic so it can't misrepresent.
+// Styling is intentionally minimal: the homepage (#9) sets the art direction
+// and will integrate/refine this visually.
+import { readFileSync } from 'node:fs';
+import { siHuggingface, siLangchain, siQdrant, siScipy } from 'simple-icons';
+import type { SimpleIcon } from 'simple-icons';
+
+const dev = (dir: string, file: string): string =>
+  readFileSync(
+    new URL(`../../node_modules/devicon/icons/${dir}/${file}.svg`, import.meta.url),
+    'utf8',
+  );
+const si = (icon: SimpleIcon): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#${icon.hex}" d="${icon.path}"/></svg>`;
+
+// ponytail: generic cylinder in currentColor (accent via CSS) — SQL the
+// language has no official logo; anything more specific would be fabrication.
+const sqlMark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>`;
+
+// The locked Doc 2 §6 list, verbatim and in doc order.
+const icons: { name: string; svg: string; cls?: string }[] = [
+  { name: 'Python', svg: dev('python', 'python-original') },
+  { name: 'SQL', svg: sqlMark, cls: 'accent' },
+  { name: 'Java', svg: dev('java', 'java-original') },
+  { name: 'C/C++', svg: dev('cplusplus', 'cplusplus-original') },
+  { name: 'TypeScript (Node.js)', svg: dev('typescript', 'typescript-original') },
+  { name: 'Bash', svg: dev('bash', 'bash-original') },
+  { name: 'FastAPI', svg: dev('fastapi', 'fastapi-original') },
+  { name: 'LangChain/LangGraph', svg: si(siLangchain) },
+  { name: 'React', svg: dev('react', 'react-original') },
+  { name: 'Spring Boot', svg: dev('spring', 'spring-original') },
+  { name: 'Angular', svg: dev('angular', 'angular-original') },
+  { name: 'Microsoft Azure', svg: dev('azure', 'azure-original') },
+  { name: 'AWS', svg: dev('amazonwebservices', 'amazonwebservices-original-wordmark') },
+  { name: 'Docker', svg: dev('docker', 'docker-original') },
+  { name: 'Git', svg: dev('git', 'git-original') },
+  { name: 'GitHub Actions', svg: dev('githubactions', 'githubactions-original') },
+  { name: 'Jenkins', svg: dev('jenkins', 'jenkins-original') },
+  { name: 'Linux', svg: dev('linux', 'linux-original') },
+  { name: 'PostgreSQL', svg: dev('postgresql', 'postgresql-original') },
+  { name: 'Redis', svg: dev('redis', 'redis-original') },
+  { name: 'MySQL', svg: dev('mysql', 'mysql-original') },
+  { name: 'SQLite', svg: dev('sqlite', 'sqlite-original') },
+  { name: 'Qdrant', svg: si(siQdrant) },
+  { name: 'pandas', svg: dev('pandas', 'pandas-original') },
+  { name: 'NumPy', svg: dev('numpy', 'numpy-original') },
+  { name: 'scikit-learn', svg: dev('scikitlearn', 'scikitlearn-original') },
+  { name: 'SciPy', svg: si(siScipy) },
+  { name: 'PyTorch', svg: dev('pytorch', 'pytorch-original') },
+  { name: 'TensorFlow', svg: dev('tensorflow', 'tensorflow-original') },
+  { name: 'Transformers', svg: si(siHuggingface) },
+  { name: 'Matplotlib', svg: dev('matplotlib', 'matplotlib-original') },
+];
+---
+
+<div class="skills-banner">
+  <ul class="skills-track" aria-label="Technologies">
+    {
+      icons.map(({ name, svg, cls }) => (
+        <li role="img" aria-label={name} class={cls}>
+          <span aria-hidden="true" set:html={svg} />
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import { scrollLink } from '../scripts/data-moment';
+
+  const banner = document.querySelector<HTMLElement>('.skills-banner');
+  const track = banner?.querySelector<HTMLElement>('.skills-track');
+  if (banner && track) {
+    scrollLink(banner, (p) => {
+      // Recomputed per frame (already rAF-throttled) so resize stays correct.
+      const max = Math.max(0, track.scrollWidth - banner.clientWidth);
+      track.style.transform = `translateX(${-p * max}px)`;
+    });
+  }
+</script>
+
+<style>
+  .skills-banner {
+    overflow: hidden;
+  }
+  .skills-track {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    width: max-content;
+    margin: 0;
+    padding: 1rem 0;
+    list-style: none;
+    will-change: transform;
+  }
+  .skills-track :global(svg) {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  /* AWS only ships as its wordmark — keep it optically level with the squares */
+  li[aria-label='AWS'] :global(svg) {
+    width: 3.5rem;
+  }
+  .accent {
+    color: var(--color-accent);
+  }
+</style>
