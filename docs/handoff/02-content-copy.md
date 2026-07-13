@@ -273,15 +273,15 @@ I stopped after the core detection loop and state machine were solid — face re
 
 ## 6. Skills Section
 
-**Format:** single continuous banner, all 29 technologies mixed — no category grouping.
+**Format:** single continuous banner, all 31 technologies mixed — no category grouping.
 **Motion:** scroll-linked — moves in response to page scroll position (not an auto-playing marquee).
 **Display:** icon only, no name labels underneath.
 
-**Full technology list (29):**
+**Full technology list (31):**
 Python, SQL, Java, C/C++, TypeScript (Node.js), Bash, FastAPI, LangChain/LangGraph, React, Spring Boot, Angular, Microsoft Azure, AWS, Docker, Git, GitHub Actions, Jenkins, Linux, PostgreSQL, Redis, MySQL, SQLite, Qdrant, pandas, NumPy, scikit-learn, SciPy, PyTorch, TensorFlow, Transformers, Matplotlib
 
-> Note: 28 of these are on Sanika's resume; **Angular** is a verified addition (confirmed via Committr's `package.json`), not yet on the resume, added because it's a real, verifiable skill.
-> Implementation note for Fable 5: since there are no name labels, a complete, polished icon set is needed for all 29 — most are covered cleanly by simple-icons or devicon, but **Qdrant** and **LangChain/LangGraph** may not have a polished pre-made icon and may need a small design pass.
+> Note: most of these are on Sanika's resume; **Angular** is a verified addition (confirmed via Committr's `package.json`), not yet on the resume, added because it's a real, verifiable skill. *(The list totals 31; an earlier draft's "29 / 28-on-resume" count was stale — corrected to match the actual locked list. If the exact resume-vs-added breakdown matters, Sanika can specify it.)*
+> Implementation note: since there are no name labels, a complete, polished icon set is needed for all 31 — most are covered cleanly by simple-icons or devicon (SQL has no product logo, so it uses a generic database mark; LangChain/LangGraph and Qdrant use their official simple-icons marks).
 
 ---
 
